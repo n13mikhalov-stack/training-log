@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Журнал тренировок</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #FAFAF7;
+    color: #22252A;
+    padding-bottom: 60px;
+  }
+  .header {
+    padding: 32px 20px 24px;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+  }
+  .header .eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: #6B7280;
+    margin-bottom: 4px;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  nav.tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px 4px;
+    padding: 20px 20px 0;
+  }
+  nav.tabs button {
+    background: none;
+    border: none;
+    text-align: left;
+    padding: 0 0 12px 0;
+    font: inherit;
+    cursor: pointer;
+  }
+  nav.tabs .tab-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: #6B7280;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  nav.tabs .tab-line {
+    height: 3px;
+    width: 100%;
+    border-radius: 2px;
+    background: #E5E3DD;
+    transition: background 0.2s;
+  }
+  .body-subtabs {
+    display: flex;
+    gap: 8px;
+    padding: 4px 20px 0;
+  }
+  .body-subtabs button {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid #E5E3DD;
+    background: transparent;
+    color: #6B7280;
+    cursor: pointer;
+  }
+  section { padding: 24px 20px 0; }
+  .card {
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #E5E3DD;
+    background: #FFFFFF;
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 16px;
+  }
+  .stat-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6B7280;
+    margin-bottom: 4px;
+  }
+  .stat-big {
+    font-size: 44px;
+    font-weight: 900;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-unit {
+    font-size: 16px;
+    font-weight: 700;
+    color: #6B7280;
+    margin-left: 4px;
+  }
+  .streak {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #B8860B;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    font-size: 14px;
+  }
+  .stat-grid .value {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .note {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(0,0,0,0.05);
+    font-size: 12px;
+    color: #6B7280;
+  }
+  .chart-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6B7280;
+    margin-bottom: 8px;
+  }
+  .add-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6B7280;
+    margin-bottom: 8px;
+  }
+  .weight-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+  .weight-chip {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    border: 1px solid #E5E3DD;
+    background: #FFFFFF;
+    color: #22252A;
+    cursor: pointer;
+  }
+  .row { display: flex; gap: 8px; margin-bottom: 8px; }
+  input[type="date"], input[type="number"] {
+    background: #FFFFFF;
+    border: 1px solid rgba(0,0,0,0.1);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: #22252A;
+    font-family: inherit;
+  }
+  input[type="date"] { width: 140px; flex-shrink: 0; }
+  input[type="number"] { flex: 1; min-width: 0; }
+  .btn-add {
+    border: none;
+    border-radius: 8px;
+    padding: 0 16px;
+    font-weight: 700;
+    font-size: 20px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hint { font-size: 11px; color: #6B7280; margin-top: 6px; }
+  .today-sets {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .today-sets .lbl {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6B7280;
+  }
+  .chip {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+  .history-empty {
+    color: #6B7280;
+    font-size: 14px;
+    padding: 24px 0;
+    text-align: center;
+    border: 1px dashed rgba(0,0,0,0.1);
+    border-radius: 8px;
+  }
+  .history-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #FFFFFF;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+  }
+  .history-row .left { display: flex; align-items: center; gap: 12px; }
+  .history-row .bar { width: 4px; height: 32px; border-radius: 4px; }
+  .history-row .val { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .history-row .date { font-size: 12px; color: #6B7280; }
+  .history-row .del {
+    background: none; border: none; color: #6B7280; cursor: pointer; padding: 4px;
+  }
+  .day-card {
+    background: #FFFFFF;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  .day-card .day-top { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .day-card .day-date { font-size: 12px; font-weight: 700; color: #6B7280; }
+  .day-card .day-total { font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .day-sets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .set-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 6px 2px 10px;
+    border-radius: 999px;
+  }
+  .set-chip button {
+    background: none; border: none; cursor: pointer; opacity: 0.6; padding: 2px;
+    display: flex; align-items: center;
+  }
+  .overview-cards { display: flex; flex-direction: column; gap: 12px; }
+  .reset-link {
+    background: none; border: none; color: #6B7280; font-size: 12px;
+    text-decoration: underline; cursor: pointer; padding: 0;
+  }
+  .reset-confirm { display: flex; align-items: center; gap: 12px; font-size: 12px; flex-wrap: wrap; }
+  .reset-confirm .danger { color: #ef4444; font-weight: 700; background: none; border: none; cursor: pointer; }
+  .reset-confirm .cancel { color: #6B7280; background: none; border: none; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+  svg.chart { display: block; width: 100%; height: 100px; }
+  .empty-chart { font-size: 12px; color: #6B7280; text-align: center; padding: 24px 0; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const GROUPS = [
+  { key: "pushups", label: "Отжимания", type: "reps", unit: "раз", accent: "#D9481F", accentDim: "#D9481F26", allowSets: true },
+  { key: "pullups", label: "Подтягивания", type: "reps", unit: "раз", accent: "#1F9D5C", accentDim: "#1F9D5C26", allowSets: true },
+  { key: "running", label: "Бег", type: "distance", unit: "км", accent: "#2563EB", accentDim: "#2563EB26" },
+  { key: "body", label: "Тело", type: "group", accent: "#7C3AED", accentDim: "#7C3AED26",
+    items: [
+      { key: "abs", label: "Пресс", unit: "раз" },
+      { key: "back", label: "Спина", unit: "раз" },
+    ]
+  },
+  { key: "dumbbells", label: "Гантели", type: "weighted", unit: "раз", accent: "#B8860B", accentDim: "#B8860B26" },
+  { key: "overview", label: "Обзор", type: "overview", accent: "#0F766E", accentDim: "#0F766E26" },
+];
+const WEIGHTS = Array.from({length: 15}, (_, i) => i + 1);
+const EMPTY_DATA = { pushups: [], pullups: [], running: [], abs: [], back: [], dumbbells: [] };
+const STORAGE_KEY = "training-log-data";
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return Object.assign({}, EMPTY_DATA, JSON.parse(raw));
+  } catch (e) {}
+  return Object.assign({}, EMPTY_DATA);
+}
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+  } catch (e) {
+    console.error("save failed", e);
+  }
+}
+
+function todayISO() { return new Date().toISOString().slice(0,10); }
+function formatDateShort(iso) {
+  const d = new Date(iso + "T00:00:00");
+  return d.toLocaleDateString("ru-RU", { day: "numeric", month: "short" });
+}
+function formatPace(minPerKm) {
+  if (!minPerKm || !isFinite(minPerKm)) return "—";
+  const min = Math.floor(minPerKm);
+  const sec = Math.round((minPerKm - min) * 60);
+  return min + ":" + String(sec).padStart(2, "0");
+}
+function calcStreak(entries) {
+  if (!entries.length) return 0;
+  const dates = new Set(entries.map(e => e.date));
+  let streak = 0;
+  let cursor = new Date();
+  while (true) {
+    const iso = cursor.toISOString().slice(0,10);
+    if (dates.has(iso)) { streak++; cursor.setDate(cursor.getDate() - 1); }
+    else break;
+  }
+  return streak;
+}
+
+const state = {
+  data: loadData(),
+  activeGroup: "pushups",
+  activeBodyItem: "abs",
+  inputDate: todayISO(),
+  inputWeight: 5,
+  confirmReset: false,
+};
+
+function selectGroup(key) {
+  state.activeGroup = key;
+  render();
+}
+function selectBodyItem(key) {
+  state.activeBodyItem = key;
+  render();
+}
+function selectWeight(w) {
+  state.inputWeight = w;
+  render();
+}
+function onDateChange(v) {
+  state.inputDate = v;
+}
+
+function currentContext() {
+  const group = GROUPS.find(g => g.key === state.activeGroup);
+  const isBody = group.type === "group";
+  const isWeighted = group.type === "weighted";
+  const isRunning = group.key === "running";
+  const isOverview = group.type === "overview";
+  const allowSets = !!group.allowSets;
+  const bodyItem = isBody ? group.items.find(i => i.key === state.activeBodyItem) : null;
+  const dataKey = isBody ? state.activeBodyItem : group.key;
+  const unit = isBody ? bodyItem.unit : group.unit;
+  return { group, isBody, isWeighted, isRunning, isOverview, allowSets, dataKey, unit };
+}
+
+function addEntry() {
+  const ctx = currentContext();
+  const valEl = document.getElementById("input-value");
+  const num = parseFloat((valEl.value || "").replace(",", "."));
+  if (!num || num <= 0) return;
+  const entry = { id: String(Date.now() + Math.random()), date: state.inputDate, value: num };
+  if (ctx.isWeighted) entry.weight = state.inputWeight;
+  if (ctx.isRunning) {
+    const timeEl = document.getElementById("input-time");
+    const t = parseFloat((timeEl.value || "").replace(",", "."));
+    if (t > 0) entry.time = t;
+  }
+  state.data[ctx.dataKey].push(entry);
+  saveData();
+  render();
+}
+function removeEntry(dataKey, id) {
+  state.data[dataKey] = state.data[dataKey].filter(e => e.id !== id);
+  saveData();
+  render();
+}
+function askReset() { state.confirmReset = true; render(); }
+function cancelReset() { state.confirmReset = false; render(); }
+function doReset() {
+  state.data = Object.assign({}, EMPTY_DATA);
+  saveData();
+  state.confirmReset = false;
+  render();
+}
+
+function svgLineChart(points, color) {
+  if (points.length < 2) return '<div class="empty-chart">Недостаточно данных</div>';
+  const w = 320, h = 100, pad = 8;
+  const vals = points.map(p => p.value);
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const range = max - min || 1;
+  const stepX = (w - pad * 2) / (points.length - 1);
+  const coords = points.map((p, i) => {
+    const x = pad + i * stepX;
+    const y = h - pad - ((p.value - min) / range) * (h - pad * 2);
+    return [x, y];
+  });
+  const path = coords.map(c => c.join(",")).join(" ");
+  const dots = coords.map(c => `<circle cx="${c[0]}" cy="${c[1]}" r="2.5" fill="${color}"/>`).join("");
+  const firstLabel = points[0].date, lastLabel = points[points.length-1].date;
+  return `<svg class="chart" viewBox="0 0 ${w} ${h+16}" preserveAspectRatio="none">
+    <polyline points="${path}" fill="none" stroke="${color}" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+    ${dots}
+    <text x="${pad}" y="${h+13}" font-size="9" fill="#6B7280">${firstLabel}</text>
+    <text x="${w-pad}" y="${h+13}" font-size="9" fill="#6B7280" text-anchor="end">${lastLabel}</text>
+  </svg>`;
+}
+
+function render() {
+  const ctx = currentContext();
+  const group = ctx.group;
+  const entries = ctx.isOverview ? [] : state.data[ctx.dataKey];
+  const sorted = [...entries].sort((a,b) => a.date.localeCompare(b.date));
+
+  let dailyTotals = null;
+  if (ctx.allowSets) {
+    dailyTotals = {};
+    entries.forEach(e => { dailyTotals[e.date] = (dailyTotals[e.date] || 0) + e.value; });
+  }
+
+  let chartPoints;
+  if (ctx.allowSets) {
+    chartPoints = Object.entries(dailyTotals).sort((a,b) => a[0].localeCompare(b[0]))
+      .map(([date, value]) => ({ date: formatDateShort(date), value }));
+  } else {
+    chartPoints = sorted.map(e => ({ date: formatDateShort(e.date), value: ctx.isWeighted ? e.weight * e.value : e.value }));
+  }
+
+  const best = entries.length ? Math.max(...entries.map(e => e.value)) : 0;
+  const bestDay = ctx.allowSets && dailyTotals && Object.keys(dailyTotals).length ? Math.max(...Object.values(dailyTotals)) : 0;
+  const bestWeighted = ctx.isWeighted && entries.length ? entries.reduce((a,b) => (a.weight*a.value >= b.weight*b.value ? a : b)) : null;
+  const bestPace = ctx.isRunning && entries.some(e => e.time) ? Math.min(...entries.filter(e=>e.time).map(e => e.time/e.value)) : null;
+  const total = entries.reduce((s,e) => s + e.value, 0);
+  const totalVolume = entries.reduce((s,e) => s + (e.weight||0) * e.value, 0);
+  const streak = calcStreak(entries);
+  const lastEntry = sorted[sorted.length - 1];
+  const todaysSets = ctx.allowSets ? entries.filter(e => e.date === state.inputDate) : [];
+  const todaysTotal = todaysSets.reduce((s,e) => s + e.value, 0);
+
+  let groupedHistory = null;
+  if (ctx.allowSets) {
+    const map = {};
+    entries.forEach(e => { (map[e.date] = map[e.date] || []).push(e); });
+    groupedHistory = Object.entries(map).sort((a,b) => b[0].localeCompare(a[0]))
+      .map(([date, sets]) => ({ date, sets: sets.sort((a,b) => Number(a.id)-Number(b.id)), total: sets.reduce((s,e)=>s+e.value,0) }));
+  }
+
+  // --- Tabs
+  let tabsHtml = GROUPS.map(g => {
+    const active = g.key === state.activeGroup;
+    return `<button onclick="selectGroup('${g.key}')">
+      <div class="tab-label" style="color:${active ? g.accent : '#6B7280'}">${g.label}</div>
+      <div class="tab-line" style="background:${active ? g.accent : '#E5E3DD'}"></div>
+    </button>`;
+  }).join("");
+
+  let html = `
+    <div class="header">
+      <div class="eyebrow">Личный дневник</div>
+      <h1>Журнал тренировок</h1>
+    </div>
+    <nav class="tabs">${tabsHtml}</nav>
+  `;
+
+  if (ctx.isOverview) {
+    const cfgs = [
+      { label: "Отжимания", unit: "раз", accent: "#D9481F", entries: state.data.pushups, fn: e => e.value },
+      { label: "Подтягивания", unit: "раз", accent: "#1F9D5C", entries: state.data.pullups, fn: e => e.value },
+      { label: "Бег", unit: "км", accent: "#2563EB", entries: state.data.running, fn: e => e.value },
+      { label: "Пресс", unit: "раз", accent: "#7C3AED", entries: state.data.abs, fn: e => e.value },
+      { label: "Спина", unit: "раз", accent: "#7C3AED", entries: state.data.back, fn: e => e.value },
+      { label: "Гантели (объём)", unit: "кг", accent: "#B8860B", entries: state.data.dumbbells, fn: e => e.weight * e.value },
+    ];
+    const cards = cfgs.map(c => {
+      const pts = [...c.entries].sort((a,b)=>a.date.localeCompare(b.date)).map(e => ({ date: formatDateShort(e.date), value: c.fn(e) }));
+      const last = pts[pts.length-1];
+      return `<div class="card">
+        <div class="card-top" style="margin-bottom:8px">
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;color:${c.accent}">${c.label}</div>
+          <div style="font-size:14px;font-weight:700">${last ? last.value + ' ' + c.unit : '—'}</div>
+        </div>
+        ${svgLineChart(pts, c.accent)}
+      </div>`;
+    }).join("");
+    html += `<section><div class="overview-cards">${cards}</div></section>`;
+  } else {
+    if (ctx.isBody) {
+      html += `<div class="body-subtabs">` + group.items.map(item => {
+        const active = item.key === state.activeBodyItem;
+        return `<button onclick="selectBodyItem('${item.key}')" style="
+          border-color:${active ? group.accent : '#E5E3DD'};
+          color:${active ? group.accent : '#6B7280'};
+          background:${active ? group.accentDim : 'transparent'};
+        ">${item.label}</button>`;
+      }).join("") + `</div>`;
+    }
+
+    // Scoreboard
+    let recordLabel = ctx.isWeighted || ctx.allowSets ? "Лучший подход" : "Личный рекорд";
+    let recordValue = ctx.isWeighted
+      ? (bestWeighted ? `${bestWeighted.weight} кг × ${bestWeighted.value}` : "—")
+      : `${best || "—"}${best ? `<span class="stat-unit">${ctx.unit}</span>` : ""}`;
+    let secondLabel = ctx.isRunning ? "Лучший темп" : (ctx.allowSets ? "Лучший день" : "Последний раз");
+    let secondValue = ctx.isRunning
+      ? (bestPace ? `${formatPace(bestPace)} /км` : "—")
+      : ctx.allowSets
+        ? (bestDay ? `${bestDay} ${ctx.unit}` : "—")
+        : lastEntry
+          ? (ctx.isWeighted ? `${lastEntry.weight} кг × ${lastEntry.value}` : `${lastEntry.value} ${ctx.unit}`)
+          : "—";
+    let firstStatLabel = ctx.isWeighted ? "Общий объём" : "Всего";
+    let firstStatValue = ctx.isWeighted ? `${totalVolume} <span style="color:#6B7280;font-weight:400">кг</span>` : `${total} <span style="color:#6B7280;font-weight:400">${ctx.unit}</span>`;
+
+    html += `<section>
+      <div class="card" style="border-color:${group.accentDim}">
+        <div class="card-top">
+          <div>
+            <div class="stat-label">${recordLabel}</div>
+            <div class="stat-big" style="color:${group.accent}; font-size:${ctx.isWeighted ? '36px':'44px'}">${recordValue}</div>
+          </div>
+          ${streak > 0 ? `<div class="streak">🔥 ${streak}</div>` : ""}
+        </div>
+        <div class="stat-grid">
+          <div>
+            <div class="stat-label">${firstStatLabel}</div>
+            <div class="value">${firstStatValue}</div>
+          </div>
+          <div>
+            <div class="stat-label">${secondLabel}</div>
+            <div class="value">${secondValue}</div>
+          </div>
+        </div>
+        ${ctx.isRunning && lastEntry ? `<div class="note">Последняя пробежка: ${lastEntry.value} км${lastEntry.time ? ` за ${lastEntry.time} мин (темп ${formatPace(lastEntry.time/lastEntry.value)}/км)` : ""}</div>` : ""}
+      </div>
+    </section>`;
+
+    if (chartPoints.length > 1) {
+      html += `<section>
+        <div class="chart-title">📈 ${ctx.isWeighted ? "Прогресс по объёму (вес × повторы)" : ctx.allowSets ? "Прогресс по дням (сумма подходов)" : "Прогресс"}</div>
+        <div class="card" style="padding:12px">${svgLineChart(chartPoints, group.accent)}</div>
+      </section>`;
+    }
+
+    // Add entry
+    html += `<section>
+      <div class="add-label">Добавить результат</div>`;
+    if (ctx.isWeighted) {
+      html += `<div class="weight-row">` + WEIGHTS.map(w => {
+        const sel = w === state.inputWeight;
+        return `<button class="weight-chip" onclick="selectWeight(${w})" style="
+          border-color:${sel ? group.accent : '#E5E3DD'};
+          background:${sel ? group.accent : '#FFFFFF'};
+          color:${sel ? '#FAFAF7' : '#22252A'};
+        ">${w}</button>`;
+      }).join("") + `</div>`;
+    }
+    html += `<div class="row">
+        <input type="date" id="input-date" value="${state.inputDate}" max="${todayISO()}" onchange="onDateChange(this.value)"/>
+        <input type="number" inputmode="decimal" id="input-value" placeholder="${ctx.isWeighted ? 'повторы' : ctx.allowSets ? 'повторы за подход' : ctx.unit}" style="--ring:${group.accent}"/>
+      </div>
+      <div class="row">
+        ${ctx.isRunning ? `<input type="number" inputmode="decimal" id="input-time" placeholder="время, мин"/>` : ""}
+        <button class="btn-add" style="background:${group.accent};color:#FAFAF7" onclick="addEntry()">
+          +${ctx.allowSets ? ' Подход' : ''}
+        </button>
+      </div>
+      ${ctx.isRunning ? `<div class="hint">Время необязательно — если укажешь, посчитаю темп</div>` : ""}`;
+
+    if (ctx.allowSets && todaysSets.length > 0) {
+      html += `<div class="today-sets">
+        <span class="lbl">Сегодня (${todaysSets.length}):</span>
+        ${todaysSets.map(e => `<span class="chip" style="background:${group.accentDim};color:${group.accent}">${e.value}</span>`).join("")}
+        <span style="font-size:12px;font-weight:700;color:${group.accent}">= ${todaysTotal} ${ctx.unit}</span>
+      </div>`;
+    }
+    html += `</section>`;
+
+    // History
+    html += `<section><div class="add-label">История</div>`;
+    if (ctx.allowSets) {
+      if (!groupedHistory.length) {
+        html += `<div class="history-empty">Пока нет записей. Добавь первый подход выше.</div>`;
+      } else {
+        html += groupedHistory.map(day => {
+          const isRecordDay = day.total === bestDay;
+          return `<div class="day-card">
+            <div class="day-top">
+              <div class="day-date">${formatDateShort(day.date)}</div>
+              <div class="day-total" style="color:${isRecordDay ? '#B8860B' : group.accent}">${day.total} ${ctx.unit}</div>
+            </div>
+            <div class="day-sets">
+              ${day.sets.map(e => `<span class="set-chip" style="background:${group.accentDim};color:${group.accent}">
+                ${e.value}
+                <button onclick="removeEntry('${ctx.dataKey}','${e.id}')">✕</button>
+              </span>`).join("")}
+            </div>
+          </div>`;
+        }).join("");
+      }
+    } else {
+      if (!sorted.length) {
+        html += `<div class="history-empty">Пока нет записей. Добавь первый результат выше.</div>`;
+      } else {
+        html += [...sorted].reverse().map(e => {
+          const isRecord = ctx.isWeighted ? (bestWeighted && e.id === bestWeighted.id) : e.value === best;
+          const valText = ctx.isWeighted
+            ? `${e.weight} кг × ${e.value}`
+            : ctx.isRunning
+              ? `${e.value} км${e.time ? ` · ${e.time} мин` : ""}`
+              : `${e.value} ${ctx.unit}`;
+          const dateText = formatDateShort(e.date) + (ctx.isRunning && e.time ? ` · темп ${formatPace(e.time/e.value)}/км` : "");
+          return `<div class="history-row">
+            <div class="left">
+              <div class="bar" style="background:${isRecord ? '#B8860B' : group.accent}"></div>
+              <div>
+                <div class="val">${valText}</div>
+                <div class="date">${dateText}</div>
+              </div>
+            </div>
+            <button class="del" onclick="removeEntry('${ctx.dataKey}','${e.id}')">🗑</button>
+          </div>`;
+        }).join("");
+      }
+    }
+    html += `</section>`;
+  }
+
+  // Reset
+  html += `<section>`;
+  if (!state.confirmReset) {
+    html += `<button class="reset-link" onclick="askReset()">Очистить все данные</button>`;
+  } else {
+    html += `<div class="reset-confirm">
+      <span style="color:#6B7280">Удалить все записи безвозвратно?</span>
+      <button class="danger" onclick="doReset()">Да, удалить</button>
+      <button class="cancel" onclick="cancelReset()">✕ Отмена</button>
+    </div>`;
+  }
+  html += `</section>`;
+
+  document.getElementById("app").innerHTML = html;
+}
+
+render();
+</script>
+</body>
+</html>
